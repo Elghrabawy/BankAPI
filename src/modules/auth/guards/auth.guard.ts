@@ -1,0 +1,40 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { Request } from 'express';
+import { JwtPayload } from '../../../common/interfaces';
+import { AuthService } from '../auth.service';
+import { CURRENT_USER_KEY } from 'src/common/constant';
+
+@Injectable()
+export class AuthGuard implements CanActivate {
+  constructor(private readonly authService: AuthService) {}
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request: Request = context.switchToHttp().getRequest();
+    try {
+      const token = this.authService.extractTokenFromHeader(
+        request.headers.authorization,
+      );
+
+      if (!token) {
+        throw new UnauthorizedException('No token provided');
+      }
+
+      try {
+        const payload: JwtPayload = await this.authService.validateToken(token);
+        request[CURRENT_USER_KEY] = payload;
+        return true;
+      } catch {
+        throw new UnauthorizedException('Invalid or expired token');
+      }
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
+      return false;
+    }
+  }
+}
