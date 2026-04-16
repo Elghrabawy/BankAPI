@@ -3,6 +3,7 @@ import { UserRole } from '../../../common/enums';
 import { BeforeInsert, Column, Entity, OneToMany, OneToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities';
 import { BankAccount } from 'src/modules/bank-account/entities/bank-account.entity';
+import { Beneficiary } from 'src/modules/beneficiary/entities/beneficiary.entity';
 
 @Entity('users')
 export class User extends BaseEntity {
@@ -21,6 +22,9 @@ export class User extends BaseEntity {
 
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
+
+  @OneToMany(() => Beneficiary, (beneficiary) => beneficiary.user)
+  beneficiaries: Beneficiary[];
 
   @BeforeInsert()
   async hashPassword() {
